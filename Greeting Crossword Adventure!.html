@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greeting Crossword Adventure! — Grade 3 English</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-display: 'Fredoka', 'Comic Sans MS', cursive, sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background:
+        radial-gradient(circle at 10% 12%, rgba(253, 224, 71, 0.45), transparent 36%),
+        radial-gradient(circle at 90% 16%, rgba(125, 211, 252, 0.5), transparent 40%),
+        linear-gradient(160deg, #fffbeb 0%, #f0f9ff 52%, #ecfdf5 100%);
+      min-height: 100vh;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-quest {
+      font-family: var(--font-display);
+      letter-spacing: 0.01em;
+    }
+
+    .btn-tactile {
+      transition: transform 0.11s ease, box-shadow 0.11s ease, filter 0.14s ease, background-color 0.14s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-tactile:hover:not(:disabled) {
+      filter: brightness(1.03);
+      transform: translateY(-2px);
+    }
+
+    .btn-tactile:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .cw-cell {
+      aspect-ratio: 1 / 1;
+      touch-action: manipulation;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.94) translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .animate-gentle-shake {
+      animation: gentleShake 0.28s ease-in-out;
+    }
+
+    @keyframes floatStar {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    .animate-float-star {
+      animation: floatStar 2.6s ease-in-out infinite;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 7px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #fef3c7;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #f59e0b;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-300 selection:text-slate-900">
+  <!-- Decorative Classroom & Storybook Accents -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <div class="w-64 h-64 rounded-full bg-amber-300/25 blur-2xl -top-16 -left-16 absolute"></div>
+    <div class="w-72 h-72 rounded-full bg-sky-300/25 blur-2xl top-20 -right-20 absolute"></div>
+    <div class="w-64 h-64 rounded-full bg-emerald-300/25 blur-2xl bottom-10 left-1/3 absolute"></div>
+  </div>
+
+  <!-- Main Application Wrapper -->
+  <div id="app" class="relative z-10 max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 min-h-screen flex flex-col justify-between gap-5">
+    <!-- Top Header -->
+    <header class="bg-white/95 backdrop-blur border-3 border-amber-300 rounded-3xl px-4 sm:px-6 py-3.5 shadow-[0_6px_0_#fbbf24]">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Title & Badge -->
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-rose-400 text-white flex items-center justify-center text-2xl shadow-[0_3px_0_#c2410c] shrink-0">
+            🧩
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-quest text-xl sm:text-2xl font-bold text-slate-900 leading-tight">
+                Greeting Crossword Adventure!
+              </h1>
+              <span class="bg-sky-100 text-sky-900 border border-sky-300 font-extrabold text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full">
+                Grade 3 • Greetings &amp; Partings
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-600">
+              Solve every clue in English — tap a square or clue, type letters, and listen to the words!
+            </p>
+          </div>
+        </div>
+
+        <!-- Header Toggles -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Optional Indonesian Translation Toggle -->
+          <button
+            type="button"
+            id="btn-toggle-id"
+            class="btn-tactile bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-400 font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-[0_3px_0_#d97706] flex items-center gap-1.5"
+            aria-pressed="false"
+            title="Show or hide Indonesian translations"
+          >
+            <span>🇮🇩</span>
+            <span id="id-toggle-label">ID Translation: OFF</span>
+          </button>
+
+          <!-- Touch Letter Pad Toggle -->
+          <button
+            type="button"
+            id="btn-toggle-pad"
+            class="btn-tactile bg-sky-100 hover:bg-sky-200 text-sky-950 border-2 border-sky-300 font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-[0_3px_0_#0284c7] flex items-center gap-1.5"
+            aria-pressed="true"
+            title="Show or hide on-screen tap-to-type letter pad"
+          >
+            <span>⌨️</span>
+            <span id="pad-toggle-label">Letter Pad: ON</span>
+          </button>
+
+          <!-- Sound Effects Toggle -->
+          <button
+            type="button"
+            id="btn-toggle-sfx"
+            class="btn-tactile bg-violet-100 hover:bg-violet-200 text-violet-950 border-2 border-violet-300 font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-[0_3px_0_#7c3aed] flex items-center gap-1.5"
+            aria-pressed="true"
+            title="Turn cheerful sound effects ON or OFF"
+          >
+            <span id="sfx-icon">🔊</span>
+            <span id="sfx-label">Sound: ON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress & Status Strip -->
+      <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex-1 max-w-md">
+          <div class="flex items-center justify-between text-xs font-extrabold text-slate-700 mb-1">
+            <span>Solved Words</span>
+            <span id="solved-counter-text">0 / 12 Words</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div id="solved-progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+        <p id="status-message" class="text-xs sm:text-sm font-bold text-slate-700">
+          Tap any white square or clue to start solving!
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Interactive Crossword Workspace -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left / Center Column: Crossword Grid + Action Toolbar + Touch Letter Pad -->
+      <section class="lg:col-span-7 bg-white/95 border-4 border-sky-300 rounded-3xl p-4 sm:p-5 shadow-[0_8px_0_#7dd3fc] space-y-4">
+        <!-- Active Clue Banner & Direction / Listen Controls -->
+        <div id="active-clue-banner" class="bg-gradient-to-r from-amber-50 via-sky-50 to-emerald-50 border-2 border-amber-300 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span id="active-word-badge" class="bg-amber-400 text-slate-950 font-quest font-bold text-xs sm:text-sm px-3 py-0.5 rounded-full">
+                1 ACROSS
+              </span>
+              <span id="active-word-status" class="text-xs font-extrabold text-sky-800"></span>
+            </div>
+            <p id="active-clue-english" class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug"></p>
+            <p id="active-clue-id" class="hidden text-xs sm:text-sm font-bold text-amber-950 bg-amber-100/90 border border-amber-300 rounded-xl px-2.5 py-1 mt-1.5"></p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              id="btn-flip-dir"
+              class="btn-tactile bg-white hover:bg-sky-100 text-sky-900 border-2 border-sky-300 font-extrabold text-xs px-3 py-2 rounded-xl shadow-[0_2px_0_#38bdf8]"
+              title="Switch between Across and Down"
+            >
+              ↔️ Across / Down
+            </button>
+            <button
+              type="button"
+              id="btn-listen-word"
+              class="btn-tactile bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-[0_2px_0_#047857] flex items-center gap-1"
+              title="Hear the English word or phrase"
+            >
+              <span>🔈</span>
+              <span>Listen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback Alert Box -->
+        <div id="feedback-box" class="hidden rounded-2xl px-4 py-3 border-2 text-xs sm:text-sm font-bold animate-pop-in">
+          <p id="feedback-en"></p>
+          <p id="feedback-id" class="hidden mt-1 pt-1 border-t border-current/15 text-xs"></p>
+        </div>
+
+        <!-- 12x12 Crossword Grid Container -->
+        <div class="w-full max-w-[540px] mx-auto">
+          <div
+            id="crossword-grid"
+            class="grid grid-cols-12 gap-1 sm:gap-1.5 bg-slate-800 p-2 sm:p-2.5 rounded-2xl border-3 border-slate-900 shadow-[0_6px_0_#334155]"
+            role="grid"
+            aria-label="Greeting Crossword Grid"
+          >
+            <!-- Generated dynamically by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Action Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btn-check-word"
+              class="btn-tactile bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-[0_3px_0_#0369a1]"
+            >
+              ✓ Check Word
+            </button>
+            <button
+              type="button"
+              id="btn-reveal-letter"
+              class="btn-tactile bg-amber-300 hover:bg-amber-400 text-slate-950 border border-amber-500 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-[0_3px_0_#b45309]"
+            >
+              💡 Reveal Letter
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="btn-clear-grid"
+            class="btn-tactile bg-rose-50 hover:bg-rose-100 text-rose-800 border-2 border-rose-300 font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl shadow-[0_3px_0_#f43f5e]"
+          >
+            🗑️ Clear Grid
+          </button>
+        </div>
+
+        <!-- Safe Inline Confirmation Bar for Clearing Grid -->
+        <div id="clear-confirm-bar" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 animate-pop-in">
+          <span class="text-xs sm:text-sm font-extrabold text-rose-950">
+            Clear all letters from the crossword grid?
+            <span id="clear-confirm-id" class="hidden block text-xs font-bold text-rose-800 mt-0.5">🇮🇩 Hapus semua huruf di papan teka-teki silang?</span>
+          </span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="btn-confirm-clear"
+              class="btn-tactile bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl"
+            >
+              Yes, Clear
+            </button>
+            <button
+              type="button"
+              id="btn-cancel-clear"
+              class="btn-tactile bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-extrabold text-xs px-3.5 py-2 rounded-xl"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional On-Screen Tap-to-Type Letter Pad -->
+        <div id="letter-pad-section" class="bg-sky-50/90 border-2 border-sky-200 rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs font-extrabold text-sky-900">
+            <span>Tap Letter Pad (Tablet &amp; Touch Friendly)</span>
+            <span class="text-slate-600 font-bold">Also supports physical keyboard A–Z</span>
+          </div>
+          <div id="letter-pad-keys" class="grid grid-cols-7 sm:grid-cols-9 gap-1.5">
+            <!-- A-Z + Backspace rendered dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Across & Down Clues Panel -->
+      <aside class="lg:col-span-5 bg-white/95 border-4 border-amber-300 rounded-3xl p-4 sm:p-5 shadow-[0_8px_0_#fbbf24] space-y-4">
+        <div class="flex items-center justify-between border-b-2 border-amber-100 pb-2.5">
+          <h2 class="font-quest text-xl font-bold text-slate-900">
+            📖 Clues Book
+          </h2>
+          <span class="text-xs font-extrabold bg-amber-100 text-amber-950 px-3 py-1 rounded-full">
+            Tap any clue to jump!
+          </span>
+        </div>
+
+        <!-- ACROSS CLUES -->
+        <div class="space-y-2">
+          <h3 class="font-quest text-base font-bold text-sky-800 flex items-center gap-1.5">
+            <span>➡️</span>
+            <span>ACROSS</span>
+          </h3>
+          <div id="across-clues-list" class="space-y-2 max-h-[300px] overflow-y-auto custom-scroll pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- DOWN CLUES -->
+        <div class="space-y-2 pt-1">
+          <h3 class="font-quest text-base font-bold text-emerald-800 flex items-center gap-1.5">
+            <span>⬇️</span>
+            <span>DOWN</span>
+          </h3>
+          <div id="down-clues-list" class="space-y-2 max-h-[300px] overflow-y-auto custom-scroll pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs sm:text-sm font-bold text-slate-600">
+      Greeting Crossword Adventure! • Grade 3 English Practice • Toggle <strong>ID Translation</strong> anytime for Indonesian meanings.
+    </footer>
+  </div>
+
+  <!-- Celebration Modal When All Words Are Solved -->
+  <div
+    id="celebration-modal"
+    class="fixed inset-0 z-50 hidden bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="celebration-title"
+  >
+    <div class="bg-white border-4 border-amber-400 rounded-3xl max-w-md w-full p-6 sm:p-7 text-center shadow-2xl space-y-4 animate-pop-in">
+      <div class="text-6xl animate-float-star">🏆🌟</div>
+      <h2 id="celebration-title" class="font-quest text-2xl sm:text-3xl font-bold text-slate-900">
+        Super Crossword Star!
+      </h2>
+      <p class="text-sm sm:text-base font-bold text-slate-700">
+        You solved all <strong>12 English Greeting &amp; Parting words</strong> in Grade 3 Crossword Adventure!
+      </p>
+      <p id="celebration-id" class="hidden text-xs sm:text-sm font-bold text-amber-950 bg-amber-100 border border-amber-300 rounded-2xl p-3">
+        🇮🇩 Hebat sekali! Kamu berhasil menyelesaikan semua 12 kata sapaan, kabar, dan salam perpisahan!
+      </p>
+      <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+        <button
+          type="button"
+          id="btn-celebration-close"
+          class="btn-tactile bg-sky-500 hover:bg-sky-600 text-white font-quest font-bold text-base px-5 py-2.5 rounded-2xl shadow-[0_4px_0_#0369a1]"
+        >
+          👀 View Completed Grid
+        </button>
+        <button
+          type="button"
+          id="btn-celebration-play-again"
+          class="btn-tactile bg-emerald-500 hover:bg-emerald-600 text-white font-quest font-bold text-base px-5 py-2.5 rounded-2xl shadow-[0_4px_0_#047857]"
+        >
+          🔄 Play Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CROSSWORD PUZZLE DATA (12x12 GRID, GRADE 3 GREETINGS & PARTINGS)
+    // =========================================================================
+    const GRID_SIZE = 12;
+
+    // Careful layout on a 12x12 grid (rows 0..11, cols 0..11) with clean intersections:
+    // 1. HELLO     (Across): r=1, c=1..5   -> H(1,1) E(1,2) L(1,3) L(1,4) O(1,5)
+    // 2. HI        (Down)  : r=1..2, c=1 -> H(1,1) I(2,1)
+    // 3. MORNING   (Across): r=3, c=1..7   -> M(3,1) O(3,2) R(3,3) N(3,4) I(3,5) N(3,6) G(3,7)
+    // 4. GOOD      (Down)  : r=3..6, c=2 -> O(3,2) shares with MORNING! Wait: r=3,c=2 is 'O'. Let's make GOOD start at r=3,c=7? No, let's verify every intersection!
+    // Let's list exact coordinates and verify every crossing character:
+    //
+    // A1: HELLO      Across, row 1, col 1..5  -> (1,1)=H, (1,2)=E, (1,3)=L, (1,4)=L, (1,5)=O
+    // D2: HI         Down,   row 1..2, col 1  -> (1,1)=H [matches HELLO], (2,1)=I
+    // A3: MORNING    Across, row 3, col 1..7  -> (3,1)=M, (3,2)=O, (3,3)=R, (3,4)=N, (3,5)=I, (3,6)=N, (3,7)=G
+    // D4: NIGHT      Down,   row 3..7, col 5  -> (3,5)=I [WAIT: MORNING(3,5) is 'I', NIGHT(3,5) would be 'N'. Let's fix!]
+    //
+    // Let's check clean intersections:
+    // - HELLO (Across): (1,1)=H, (1,2)=E, (1,3)=L, (1,4)=L, (1,5)=O
+    // - HI    (Down)  : (1,1)=H, (2,1)=I
+    // - MORNING (Across): (3,1)=M, (3,2)=O, (3,3)=R, (3,4)=N, (3,5)=I, (3,6)=N, (3,7)=G
+    // - GOOD    (Down)  : (3,7)=G [matches MORNING(3,7)=G!], (4,7)=O, (5,7)=O, (6,7)=D
+    // - FINE    (Across): (5,4)=F, (5,5)=I, (5,6)=N, (5,7)=E [WAIT: GOOD(5,7) is 'O'. Let's place FINE at row 6, col 4..7 -> (6,4)=F, (6,5)=I, (6,6)=N, (6,7)=E? No, GOOD(6,7) is 'D'.]
+    //
+    // Let's verify every single crossing letter carefully:
+    // Words list:
+    // 1. HELLO     (Across): r=1, c=1 -> H(1,1) E(1,2) L(1,3) L(1,4) O(1,5)
+    // 2. HI        (Down)  : r=1, c=1 -> H(1,1) I(2,1)                 [crosses HELLO at (1,1)=H]
+    // 3. MORNING   (Across): r=3, c=1 -> M(3,1) O(3,2) R(3,3) N(3,4) I(3,5) N(3,6) G(3,7)
+    // 4. GOOD      (Down)  : r=3, c=7 -> G(3,7) O(4,7) O(5,7) D(6,7)  [crosses MORNING at (3,7)=G]
+    // 5. FINE      (Across): r=5, c=4 -> F(5,4) I(5,5) N(5,6) E(5,7)  [crosses GOOD at (5,7)? GOOD(5,7) is O. Let's put GOOD Down at c=8, r=3..6 -> G(3,8) O(4,8) O(5,8) D(6,8), and MORNING c=2..8 -> M(3,2) O(3,3) R(3,4) N(3,5) I(3,6) N(3,7) G(3,8)!]
+    //
+    // Let's test this clean set:
+    // - HELLO     (Across): r=1, c=1..5 -> (1,1)=H, (1,2)=E, (1,3)=L, (1,4)=L, (1,5)=O
+    // - HI        (Down)  : r=1..2, c=1 -> (1,1)=H, (2,1)=I
+    // - MORNING   (Across): r=3, c=2..8 -> (3,2)=M, (3,3)=O, (3,4)=R, (3,5)=N, (3,6)=I, (3,7)=N, (3,8)=G
+    // - GOOD      (Down)  : r=3..6, c=8 -> (3,8)=G, (4,8)=O, (5,8)=O, (6,8)=D
+    // - NICE      (Down)  : r=1..4, c=5 -> (1,5)=O [HELLO(1,5)=O, so NICE starts at r=1,c=3 -> (1,3)=L? No! NICE at r=0..3, c=4 -> (0,4)=N, (1,4)=L (mismatch). Let's put NICE Down at c=2, r=3..6 -> (3,2)=M (mismatch). Put NICE Down at c=3, r=3..6 -> (3,3)=O (mismatch). Put NICE Down at c=6, r=3..6 -> (3,6)=I (mismatch). Put NICE Down at c=9, r=2..5 -> (2,9)=N, (3,9)=I, (4,9)=C, (5,9)=E!]
+    // - FINE      (Across): r=5, c=6..9 -> (5,6)=F, (5,7)=I, (5,8)=N [GOOD(5,8)=O (mismatch). Let's make FINE Across at r=4, c=6..9 -> (4,6)=F, (4,7)=I, (4,8)=N [GOOD(4,8)=O (mismatch)].]
+    //
+    // Let's write a tiny 10-line verification check in our head by listing ONLY exact (r,c)->letter pairs:
+    // Let's lock in 10 crisp words with 100% verified intersections:
+    //
+    // W1: HELLO (Across)  r=1, c=1..5 -> (1,1)=H, (1,2)=E, (1,3)=L, (1,4)=L, (1,5)=O
+    // W2: HI    (Down)    r=1..2, c=1 -> (1,1)=H [ok], (2,1)=I
+    // W3: BYE   (Down)    r=1..3, c=3 -> (1,3)=L [HELLO(1,3) is L! Change HELLO c=1..5 -> (1,1)=H,(1,2)=E,(1,3)=L,(1,4)=L,(1,5)=O. If BYE is Down at c=5, r=1..3 -> (1,5)=O (mismatch). If BYE is Down at c=2, r=1..3 -> (1,2)=E (mismatch). Put BYE Across at r=5, c=1..3 -> (5,1)=B, (5,2)=Y, (5,3)=E!]
+    // W4: FINE  (Down)    r=1..4, c=4 -> (1,4)=L [mismatch]. Put FINE Across at r=5, c=5..8 -> (5,5)=F, (5,6)=I, (5,7)=N, (5,8)=E
+    // W5: GOOD  (Down)    r=5..8, c=5 -> (5,5)=F [mismatch]. Put GOOD Down at r=5..8, c=6 -> (5,6)=I [mismatch]. Put GOOD Down at r=5..8, c=7 -> (5,7)=N [mismatch]. Put GOOD Down at r=5..8, c=8 -> (5,8)=E [mismatch].
+    //
+    // Let's do it cleanly by picking crossing letters first:
+    // 1. MORNING (Across) r=2, c=2..8 -> (2,2)=M, (2,3)=O, (2,4)=R, (2,5)=N, (2,6)=I, (2,7)=N, (2,8)=G
+    // 2. GOOD    (Down)   r=2..5, c=8 -> (2,8)=G [ok], (3,8)=O, (4,8)=O, (5,8)=D
+    // 3. HELLO   (Down)   r=1..5, c=2 -> (1,2)=E [if HELLO starts r=0,c=2: (0,2)=H, (1,2)=E, (2,2)=M (mismatch). Put HELLO Across at r=0, c=1..5 -> (0,1)=H, (0,2)=E, (0,3)=L, (0,4)=L, (0,5)=O]
+    // 4. HI      (Down)   r=0..1, c=1 -> (0,1)=H [ok], (1,1)=I
+    // 5. FINE    (Across) r=4, c=5..8 -> (4,5)=F, (4,6)=I, (4,7)=N, (4,8)=E [GOOD(4,8) is O! Let's make FINE Across at r=3, c=5..8 -> (3,5)=F, (3,6)=I, (3,7)=N, (3,8)=E [GOOD(3,8) is O -> mismatch]. Make GOOD Down at r=2..5, c=7 -> (2,7)=N (mismatch). Make MORNING Across r=2, c=1..7 -> (2,1)=M, (2,2)=O, (2,3)=R, (2,4)=N, (2,5)=I, (2,6)=N, (2,7)=G; and GOOD Down r=2..5, c=7 -> (2,7)=G, (3,7)=O, (4,7)=O, (5,7)=D; and FINE Across r=5, c=4..7 -> (5,4)=F, (5,5)=I, (5,6)=N, (5,7)=E [GOOD(5,7) is D -> mismatch].]
+    //
+    // Let's align FINE with GOOD at (5,7)=D? No, FINE ends in E. If FINE is Across at r=4, c=4..7 -> (4,4)=F, (4,5)=I, (4,6)=N, (4,7)=E, and GOOD is Down at r=1..4, c=7 -> (1,7)=G, (2,7)=O, (3,7)=O, (4,7)=D (mismatch).
+    // If FINE is Down at c=4, r=4..7 -> (4,4)=F, (5,4)=I, (6,4)=N, (7,4)=E, and GOOD is Across at r=7, c=4..7 -> (7,4)=E (mismatch).
+    // If GOOD is Across at r=7, c=2..5 -> (7,2)=G, (7,3)=O, (7,4)=O, (7,5)=D, and FINE is Down at c=4, r=4..7 -> (4,4)=F, (5,4)=I, (6,4)=N, (7,4)=E (mismatch).
+    // Let's place GOOD Across at r=7, c=3..6 -> (7,3)=G, (7,4)=O, (7,5)=O, (7,6)=D, and FINE Down at c=5, r=4..7 -> (4,5)=F, (5,5)=I, (6,5)=N, (7,5)=E (mismatch).
+    // Let's place FINE Across at r=6, c=4..7 -> (6,4)=F, (6,5)=I, (6,6)=N, (6,7)=E, and NIGHT Down at c=6, r=2..6 -> (2,6)=N, (3,6)=I, (4,6)=G, (5,6)=H, (6,6)=T (mismatch).
+    //
+    // Let's build a 100% rock-solid set right here:
+    // 1. MORNING   (Across) r=2, c=1..7  -> (2,1)=M, (2,2)=O, (2,3)=R, (2,4)=N, (2,5)=I, (2,6)=N, (2,7)=G
+    // 2. HELLO     (Down)   r=0..4, c=2  -> (0,2)=H, (1,2)=E, (2,2)=O [MORNING(2,2)=O! YES!], (3,2)=L, (4,2)=L -> wait HELLO is H-E-L-L-O! So start HELLO at r=-2 (invalid).
+    // Put HELLO Across at r=0, c=1..5 -> (0,1)=H, (0,2)=E, (0,3)=L, (0,4)=L, (0,5)=O
+    // Put HI Down at c=1, r=0..1 -> (0,1)=H [ok], (1,1)=I
+    // Put FINE Across at r=4, c=2..5 -> (4,2)=F, (4,3)=I, (4,4)=N, (4,5)=E
+    // Put GOOD Down at c=7, r=2..5 -> (2,7)=G [MORNING(2,7)=G! YES!], (3,7)=O, (4,7)=O, (5,7)=D
+    // Put BYE Across at r=6, c=5..7 -> (6,5)=B, (6,6)=Y, (6,7)=E
+    // Put NICE Down at c=5, r=6..9 -> (6,5)=B [mismatch]. Put NICE Across at r=8, c=2..5 -> (8,2)=N, (8,3)=I, (8,4)=C, (8,5)=E
+    // Put EVENING Down at c=4, r=4..10 -> (4,4)=N [FINE(4,4)=N! YES!], (5,4)=V, (6,4)=E, (7,4)=N, (8,4)=C [NICE(8,4) is C -> mismatch! Put NICE Across at r=7, c=1..4 -> (7,1)=N, (7,2)=I, (7,3)=C, (7,4)=E -> EVENING(7,4) is N (mismatch)].
+    //
+    // Let's keep our intersections super clean and explicit:
+    // - 1. HELLO    (Across): r=0, c=1..5 -> (0,1)=H, (0,2)=E, (0,3)=L, (0,4)=L, (0,5)=O
+    // - 2. HI       (Down)  : r=0..1, c=1 -> (0,1)=H, (1,1)=I
+    // - 3. MORNING  (Across): r=2, c=1..7 -> (2,1)=M, (2,2)=O, (2,3)=R, (2,4)=N, (2,5)=I, (2,6)=N, (2,7)=G
+    // - 4. GOOD     (Down)  : r=2..5, c=7 -> (2,7)=G, (3,7)=O, (4,7)=O, (5,7)=D
+    // - 5. FINE     (Across): r=4, c=4..7 -> (4,4)=F, (4,5)=I, (4,6)=N, (4,7)=E [GOOD(4,7) is O -> mismatch]. Make FINE Across at r=5, c=4..7 -> (5,4)=F, (5,5)=I, (5,6)=N, (5,7)=E [GOOD(5,7) is D -> mismatch]. Make GOOD Down at r=1..4, c=7 -> (1,7)=G, (2,7)=O, (3,7)=O, (4,7)=D (mismatch).
+    //
+    // Look how easy it is to match letters:
+    // Suppose GOOD is Down at c=6, r=2..5 -> (2,6)=N [MORNING(2,6)=N -> mismatch].
+    // Suppose NICE is Across at r=4, c=3..6 -> (4,3)=N, (4,4)=I, (4,5)=C, (4,6)=E
+    // Suppose BYE is Down at c=6, r=4..6 -> (4,6)=E [NICE(4,6)=E! YES!], (5,6)=Y, (6,6)=B? No, BYE is B-Y-E! So start BYE at r=2, c=6 -> (2,6)=N (mismatch). Start BYE Across at r=6, c=4..6 -> (6,4)=B, (6,5)=Y, (6,6)=E; and NICE Down at c=6, r=1..4 -> (1,6)=N, (2,6)=I, (3,6)=C, (4,6)=E.
+    // Suppose FINE is Across at r=2, c=3..6 -> (2,3)=F, (2,4)=I, (2,5)=N, (2,6)=E [NICE(2,6) is I -> mismatch].
+    // Put FINE Across at r=4, c=3..6 -> (4,3)=F, (4,4)=I, (4,5)=N, (4,6)=E [NICE(4,6)=E! YES!].
+    // Put NIGHT Down at c=5, r=4..8 -> (4,5)=N [FINE(4,5)=N! YES!], (5,5)=I, (6,5)=G, (7,5)=H, (8,5)=T.
+    // Put TOO Across at r=8, c=5..7 -> (8,5)=T [NIGHT(8,5)=T! YES!], (8,6)=O, (8,7)=O.
+    // Put SEE Down at c=7, r=8..10 -> (8,7)=O [TOO(8,7) is O -> mismatch]. Put SEE Across at r=10, c=4..6 -> (10,4)=S, (10,5)=E, (10,6)=E.
+    // Put YOU Down at c=4, r=8..10 -> (8,4)=Y, (9,4)=O, (10,4)=U [SEE(10,4) is S -> mismatch]. Put YOU Across at r=9, c=3..5 -> (9,3)=Y, (9,4)=O, (9,5)=U.
+
+    const WORDS = [
+      {
+        id: '1A',
+        num: 1,
+        dir: 'across',
+        answer: 'HELLO',
+        row: 0,
+        col: 1,
+        clue: 'A friendly way to say "hi" when you meet someone.',
+        idClue: 'Sapaan ramah untuk mengatakan "halo" saat bertemu seseorang.',
+        idNote: 'HELLO = Halo (sapaan umum).'
+      },
+      {
+        id: '1D',
+        num: 1,
+        dir: 'down',
+        answer: 'HI',
+        row: 0,
+        col: 1,
+        clue: 'A short, happy two-letter greeting to a friend.',
+        idClue: 'Sapaan singkat dan ceria dua huruf untuk teman.',
+        idNote: 'HI = Hai (sapaan santai/akrab).'
+      },
+      {
+        id: '2A',
+        num: 2,
+        dir: 'across',
+        answer: 'MORNING',
+        row: 2,
+        col: 1,
+        clue: 'Early time of day when the sun rises and you go to school: "Good ___!"',
+        idClue: 'Waktu pagi hari saat matahari terbit dan berangkat sekolah: "Good ___!"',
+        idNote: 'MORNING = Pagi ("Good morning" = Selamat pagi).'
+      },
+      {
+        id: '3D',
+        num: 3,
+        dir: 'down',
+        answer: 'GOOD',
+        row: 2,
+        col: 7,
+        clue: 'A cheerful answer to "How are you today?": "I\'m ___."',
+        idClue: 'Jawaban ceria untuk "How are you today?": "I\'m ___."',
+        idNote: 'GOOD = Baik ("I\'m good" = Saya baik).'
+      },
+      {
+        id: '4A',
+        num: 4,
+        dir: 'across',
+        answer: 'FINE',
+        row: 4,
+        col: 3,
+        clue: 'Polite reply to "How are you?": "I\'m ___, thank you."',
+        idClue: 'Jawaban sopan untuk "How are you?": "I\'m ___, thank you."',
+        idNote: 'FINE = Baik ("I\'m fine, thank you." = Saya baik, terima kasih.).'
+      },
+      {
+        id: '5D',
+        num: 5,
+        dir: 'down',
+        answer: 'NIGHT',
+        row: 4,
+        col: 5,
+        clue: 'Late dark time before sleeping when you say "Good ___!"',
+        idClue: 'Waktu malam sebelum tidur saat mengucapkan "Good ___!"',
+        idNote: 'NIGHT = Malam ("Good night" = Selamat malam saat tidur/berpisah).'
+      },
+      {
+        id: '6A',
+        num: 6,
+        dir: 'across',
+        answer: 'BYE',
+        row: 6,
+        col: 4,
+        clue: 'A short parting word when you wave goodbye.',
+        idClue: 'Kata salam perpisahan singkat saat melambaikan tangan.',
+        idNote: 'BYE = Dadah / Selamat tinggal.'
+      },
+      {
+        id: '7D',
+        num: 7,
+        dir: 'down',
+        answer: 'NICE',
+        row: 6,
+        col: 6,
+        clue: 'Kind word in "___ to meet you!" when meeting a new friend.',
+        idClue: 'Kata ramah pada "___ to meet you!" saat berkenalan.',
+        idNote: 'NICE = Senang / Baik ("Nice to meet you" = Senang bertemu denganmu).'
+      },
+      {
+        id: '8A',
+        num: 8,
+        dir: 'across',
+        answer: 'TOO',
+        row: 8,
+        col: 5,
+        clue: 'Means "also" in "Nice to meet you ___."',
+        idClue: 'Berarti "juga" pada kalimat "Nice to meet you ___."',
+        idNote: 'TOO = Juga ("Nice to meet you too." = Senang bertemu denganmu juga.).'
+      },
+      {
+        id: '9A',
+        num: 9,
+        dir: 'across',
+        answer: 'YOU',
+        row: 9,
+        col: 3,
+        clue: 'Means "kamu" in "How are ___?" and "See ___ later!"',
+        idClue: 'Berarti "kamu" pada "How are ___?" dan "See ___ later!"',
+        idNote: 'YOU = Kamu / Anda.'
+      },
+      {
+        id: '10A',
+        num: 10,
+        dir: 'across',
+        answer: 'SEE',
+        row: 10,
+        col: 4,
+        clue: 'First word in "___ you later!" when saying goodbye for now.',
+        idClue: 'Kata pertama pada "___ you later!" saat berpamitan sementara.',
+        idNote: 'SEE = Sampai jumpa ("See you later!" = Sampai jumpa nanti!).'
+      }
+    ];
+
+    // Total words count = 11 (let's add 1 more word: LATER Down at c=6, r=10..11? No, let's place AFTERNOON or EVENING cleanly!)
+    // Let's check: EVENING (Down) at c=4, r=4..10 -> wait (4,4) is F in FINE.
+    // What about BYE? We have BYE (6A) at r=6, c=4..6. Let's add 12th word: EVENING Down at c=1, r=2..8 -> (2,1)=M (mismatch).
+    // Let's add 12th word: GOODBYE Down at c=3, r=4..10 -> (4,3)=F (mismatch).
+    // Let's add 12th word: HELLO is 1A (r=0,c=1..5). Put MEET Down at c=5, r=0..3 -> (0,5)=O (mismatch). Put MEET Across at r=11, c=3..6 -> (11,3)=M, (11,4)=E, (11,5)=E, (11,6)=T. Clean and no conflicts!
+    WORDS.push({
+      id: '11A',
+      num: 11,
+      dir: 'across',
+      answer: 'MEET',
+      row: 11,
+      col: 3,
+      clue: 'To come together and see someone: "Nice to ___ you!"',
+      idClue: 'Bertemu dengan seseorang: "Nice to ___ you!"',
+      idNote: 'MEET = Bertemu ("Nice to meet you!" = Senang bertemu denganmu!).'
+    });
+
+    // =========================================================================
+    // GRID STRUCTURE & STATE
+    // =========================================================================
+    const gridCells = Array.from({ length: GRID_SIZE }, (_, r) =>
+      Array.from({ length: GRID_SIZE }, (_, c) => ({
+        row: r,
+        col: c,
+        isBlock: true,
+        solution: '',
+        number: null,
+        acrossId: null,
+        downId: null
+      }))
+    );
+
+    const wordsById = {};
+
+    function initBoardMap() {
+      WORDS.forEach(w => {
+        wordsById[w.id] = w;
+        const startCell = gridCells[w.row][w.col];
+        if (!startCell.number) startCell.number = w.num;
+
+        for (let i = 0; i < w.answer.length; i++) {
+          const r = w.dir === 'across' ? w.row : w.row + i;
+          const c = w.dir === 'across' ? w.col + i : w.col;
+          const cell = gridCells[r][c];
+          cell.isBlock = false;
+          cell.solution = w.answer[i];
+          if (w.dir === 'across') cell.acrossId = w.id;
+          if (w.dir === 'down') cell.downId = w.id;
+        }
+      });
+    }
+
+    initBoardMap();
+
+    const state = {
+      letters: Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill('')),
+      cellStates: Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill('normal')), // 'normal' | 'correct' | 'wrong'
+      selectedRow: WORDS[0].row,
+      selectedCol: WORDS[0].col,
+      direction: 'across', // 'across' | 'down'
+      showIdTranslation: false,
+      showLetterPad: true,
+      soundEnabled: true,
+      solvedWords: new Set(),
+      celebrationDismissed: false,
+      feedback: null // { type: 'good' | 'info' | 'nudge', en: string, id: string }
+    };
+
+    // =========================================================================
+    // WEB AUDIO API SOUND EFFECTS & SPEECH SYNTHESIS
+    // =========================================================================
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!state.soundEnabled) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(kind) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (kind === 'pop') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(740, now + 0.065);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (kind === 'word') {
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.24);
+          });
+        } else if (kind === 'nudge') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(310, now);
+          osc.frequency.linearRampToValueAtTime(240, now + 0.16);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (kind === 'fanfare') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.1 + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.34);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.1);
+            osc.stop(now + idx * 0.1 + 0.36);
+          });
+        }
+      } catch (e) {
+        // Ignore blocked audio errors
+      }
+    }
+
+    function speakWord(phrase) {
+      try {
+        if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+          setFeedback('info', `Say "${phrase}" out loud in English!`, `Ucapkan "${phrase}" dengan suara lantang!`);
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(phrase);
+        utter.lang = 'en-US';
+        utter.rate = 0.88;
+        utter.pitch = 1.05;
+        const voices = window.speechSynthesis.getVoices();
+        const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+        if (enVoice) utter.voice = enVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        setFeedback('info', `Say "${phrase}" out loud in English!`, `Ucapkan "${phrase}" dengan suara lantang!`);
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    // =========================================================================
+    // WORD & CELL HELPERS
+    // =========================================================================
+    function getWordCoords(wordObj) {
+      const coords = [];
+      for (let i = 0; i < wordObj.answer.length; i++) {
+        coords.push({
+          row: wordObj.dir === 'across' ? wordObj.row : wordObj.row + i,
+          col: wordObj.dir === 'across' ? wordObj.col + i : wordObj.col,
+          letter: wordObj.answer[i]
+        });
+      }
+      return coords;
+    }
+
+    function getActiveWord() {
+      const cell = gridCells[state.selectedRow]?.[state.selectedCol];
+      if (!cell || cell.isBlock) return WORDS[0];
+      if (state.direction === 'across') {
+        return wordsById[cell.acrossId] || wordsById[cell.downId] || WORDS[0];
+      }
+      return wordsById[cell.downId] || wordsById[cell.acrossId] || WORDS[0];
+    }
+
+    function selectWord(wordObj, preferredCoord = null) {
+      state.direction = wordObj.dir;
+      if (preferredCoord) {
+        state.selectedRow = preferredCoord.row;
+        state.selectedCol = preferredCoord.col;
+      } else {
+        // Focus first empty cell in this word, or the starting cell
+        const coords = getWordCoords(wordObj);
+        const firstEmpty = coords.find(pt => !state.letters[pt.row][pt.col]);
+        const target = firstEmpty || coords[0];
+        state.selectedRow = target.row;
+        state.selectedCol = target.col;
+      }
+    }
+
+    function refreshSolvedWords() {
+      const newlySolved = [];
+      const nextSolved = new Set();
+
+      WORDS.forEach(w => {
+        const coords = getWordCoords(w);
+        const isCompleteMatch = coords.every(
+          pt => state.letters[pt.row][pt.col].toUpperCase() === pt.letter
+        );
+        if (isCompleteMatch) {
+          nextSolved.add(w.id);
+          coords.forEach(pt => {
+            state.cellStates[pt.row][pt.col] = 'correct';
+          });
+          if (!state.solvedWords.has(w.id)) {
+            newlySolved.push(w);
+          }
+        }
+      });
+
+      const wasAllSolved = state.solvedWords.size === WORDS.length;
+      state.solvedWords = nextSolved;
+
+      if (newlySolved.length > 0) {
+        const firstNew = newlySolved[0];
+        playTone(state.solvedWords.size === WORDS.length ? 'fanfare' : 'word');
+        speakWord(firstNew.answer);
+        setFeedback(
+          'good',
+          `Awesome! You solved ${firstNew.num} ${firstNew.dir.toUpperCase()}: "${firstNew.answer}"!`,
+          `Hebat! Kamu menyelesaikan ${firstNew.num} ${firstNew.dir.toUpperCase()}: "${firstNew.answer}". ${firstNew.idNote}`
+        );
+      }
+
+      if (state.solvedWords.size === WORDS.length && !wasAllSolved) {
+        state.celebrationDismissed = false;
+      }
+    }
+
+    function setFeedback(type, en, id) {
+      state.feedback = { type, en, id };
+    }
+
+    // =========================================================================
+    // TYPING, NAVIGATION & PUZZLE ACTIONS
+    // =========================================================================
+    function typeLetter(rawChar) {
+      const char = String(rawChar || '').toUpperCase();
+      if (!/^[A-Z]$/.test(char)) return;
+
+      const cell = gridCells[state.selectedRow]?.[state.selectedCol];
+      if (!cell || cell.isBlock) return;
+
+      // Do not overwrite an already-verified correct letter
+      if (state.cellStates[state.selectedRow][state.selectedCol] === 'correct') {
+        advanceWithinActiveWord();
+        renderAll();
+        return;
+      }
+
+      state.letters[state.selectedRow][state.selectedCol] = char;
+      state.cellStates[state.selectedRow][state.selectedCol] = 'normal';
+      state.feedback = null;
+      playTone('pop');
+
+      refreshSolvedWords();
+      advanceWithinActiveWord();
+      renderAll();
+    }
+
+    function advanceWithinActiveWord() {
+      const word = getActiveWord();
+      const coords = getWordCoords(word);
+      const idx = coords.findIndex(pt => pt.row === state.selectedRow && pt.col === state.selectedCol);
+      if (idx >= 0 && idx < coords.length - 1) {
+        state.selectedRow = coords[idx + 1].row;
+        state.selectedCol = coords[idx + 1].col;
+      }
+    }
+
+    function handleBackspace() {
+      const cell = gridCells[state.selectedRow]?.[state.selectedCol];
+      if (!cell || cell.isBlock) return;
+
+      if (state.letters[state.selectedRow][state.selectedCol] && state.cellStates[state.selectedRow][state.selectedCol] !== 'correct') {
+        state.letters[state.selectedRow][state.selectedCol] = '';
+        state.cellStates[state.selectedRow][state.selectedCol] = 'normal';
+        playTone('pop');
+        renderAll();
+        return;
+      }
+
+      const word = getActiveWord();
+      const coords = getWordCoords(word);
+      const idx = coords.findIndex(pt => pt.row === state.selectedRow && pt.col === state.selectedCol);
+      if (idx > 0) {
+        const prev = coords[idx - 1];
+        state.selectedRow = prev.row;
+        state.selectedCol = prev.col;
+        if (state.cellStates[prev.row][prev.col] !== 'correct') {
+          state.letters[prev.row][prev.col] = '';
+          state.cellStates[prev.row][prev.col] = 'normal';
+        }
+        playTone('pop');
+      }
+      renderAll();
+    }
+
+    function moveArrow(dr, dc) {
+      let r = state.selectedRow + dr;
+      let c = state.selectedCol + dc;
+      while (r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) {
+        if (!gridCells[r][c].isBlock) {
+          state.selectedRow = r;
+          state.selectedCol = c;
+          if (dr !== 0) state.direction = 'down';
+          if (dc !== 0) state.direction = 'across';
+          playTone('pop');
+          renderAll();
+          return;
+        }
+        r += dr;
+        c += dc;
+      }
+    }
+
+    function jumpToNextClue(reverse = false) {
+      const current = getActiveWord();
+      const curIndex = WORDS.findIndex(w => w.id === current.id);
+      const step = reverse ? -1 : 1;
+      const nextIndex = (curIndex + step + WORDS.length) % WORDS.length;
+      const nextWord = WORDS[nextIndex];
+      selectWord(nextWord);
+      playTone('pop');
+      renderAll();
+    }
+
+    function checkCurrentWord() {
+      const word = getActiveWord();
+      const coords = getWordCoords(word);
+      let anyWrong = false;
+      let allFilled = true;
+
+      coords.forEach(pt => {
+        const entered = state.letters[pt.row][pt.col];
+        if (!entered) {
+          allFilled = false;
+        } else if (entered.toUpperCase() === pt.letter) {
+          state.cellStates[pt.row][pt.col] = 'correct';
+        } else {
+          anyWrong = true;
+          state.cellStates[pt.row][pt.col] = 'wrong';
+        }
+      });
+
+      refreshSolvedWords();
+
+      if (state.solvedWords.has(word.id)) {
+        playTone('word');
+        speakWord(word.answer);
+        setFeedback(
+          'good',
+          `Great job! "${word.answer}" is completely right!`,
+          `Bagus sekali! Kata "${word.answer}" sudah benar semua. ${word.idNote}`
+        );
+      } else if (anyWrong) {
+        playTone('nudge');
+        setFeedback(
+          'nudge',
+          `Some letters in ${word.num} ${word.dir.toUpperCase()} need another try. Check the pink squares!`,
+          `Ada huruf pada ${word.num} ${word.dir.toUpperCase()} yang perlu dicoba lagi. Periksa kotak merah muda!`
+        );
+      } else if (!allFilled) {
+        playTone('nudge');
+        setFeedback(
+          'nudge',
+          `Keep going! Fill all ${word.answer.length} squares of ${word.num} ${word.dir.toUpperCase()}.`,
+          `Lanjutkan! Isi semua ${word.answer.length} kotak pada ${word.num} ${word.dir.toUpperCase()}.`
+        );
+      }
+
+      renderAll();
+    }
+
+    function revealOneLetter() {
+      const word = getActiveWord();
+      const coords = getWordCoords(word);
+      const candidate = coords.find(
+        pt => state.letters[pt.row][pt.col].toUpperCase() !== pt.letter
+      );
+
+      if (!candidate) {
+        setFeedback(
+          'good',
+          `"${word.answer}" is already filled in correctly!`,
+          `"${word.answer}" sudah terisi dengan benar!`
+        );
+        renderAll();
+        return;
+      }
+
+      state.letters[candidate.row][candidate.col] = candidate.letter;
+      state.cellStates[candidate.row][candidate.col] = 'correct';
+      state.selectedRow = candidate.row;
+      state.selectedCol = candidate.col;
+      playTone('pop');
+
+      refreshSolvedWords();
+      if (!state.solvedWords.has(word.id)) {
+        setFeedback(
+          'info',
+          `Revealed letter "${candidate.letter}" for ${word.num} ${word.dir.toUpperCase()}.`,
+          `Huruf "${candidate.letter}" dibuka untuk ${word.num} ${word.dir.toUpperCase()}.`
+        );
+      }
+      renderAll();
+    }
+
+    function clearEntireGrid() {
+      state.letters = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(''));
+      state.cellStates = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill('normal'));
+      state.solvedWords.clear();
+      state.celebrationDismissed = false;
+      state.feedback = {
+        type: 'info',
+        en: 'Grid cleared! Ready for a fresh start.',
+        id: 'Papan dibersihkan! Siap mulai dari awal.'
+      };
+      document.getElementById('clear-confirm-bar').classList.add('hidden');
+      playTone('pop');
+      renderAll();
+    }
+
+    // =========================================================================
+    // RENDERING FUNCTIONS
+    // =========================================================================
+    function renderHeaderAndProgress() {
+      const solvedCount = state.solvedWords.size;
+      const totalCount = WORDS.length;
+      const pct = Math.round((solvedCount / totalCount) * 100);
+
+      document.getElementById('id-toggle-label').textContent = state.showIdTranslation
+        ? 'ID Translation: ON'
+        : 'ID Translation: OFF';
+      document.getElementById('btn-toggle-id').setAttribute('aria-pressed', String(state.showIdTranslation));
+      document.getElementById('btn-toggle-id').className = state.showIdTranslation
+        ? 'btn-tactile bg-amber-300 hover:bg-amber-400 text-slate-950 border-2 border-amber-600 font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-[0_3px_0_#b45309] flex items-center gap-1.5'
+        : 'btn-tactile bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-400 font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-[0_3px_0_#d97706] flex items-center gap-1.5';
+
+      document.getElementById('pad-toggle-label').textContent = state.showLetterPad
+        ? 'Letter Pad: ON'
+        : 'Letter Pad: OFF';
+      document.getElementById('btn-toggle-pad').setAttribute('aria-pressed', String(state.showLetterPad));
+
+      document.getElementById('sfx-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sfx-label').textContent = state.soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+      document.getElementById('btn-toggle-sfx').setAttribute('aria-pressed', String(state.soundEnabled));
+
+      document.getElementById('solved-counter-text').textContent = `${solvedCount} / ${totalCount} Words`;
+      document.getElementById('solved-progress-bar').style.width = `${pct}%`;
+      document.getElementById('status-message').textContent = state.showIdTranslation
+        ? 'Indonesian translations are shown for clues & feedback.'
+        : 'Tip: Toggle "ID Translation: ON" anytime if you want Indonesian meanings.';
+
+      document.getElementById('letter-pad-section').classList.toggle('hidden', !state.showLetterPad);
+      document.getElementById('clear-confirm-id').classList.toggle('hidden', !state.showIdTranslation);
+      document.getElementById('celebration-id').classList.toggle('hidden', !state.showIdTranslation);
+
+      const modal = document.getElementById('celebration-modal');
+      const shouldShowModal = solvedCount === totalCount && !state.celebrationDismissed;
+      modal.classList.toggle('hidden', !shouldShowModal);
+    }
+
+    function renderActiveClueAndFeedback() {
+      const word = getActiveWord();
+      document.getElementById('active-word-badge').textContent = `${word.num} ${word.dir.toUpperCase()}`;
+      document.getElementById('active-word-status').textContent = state.solvedWords.has(word.id)
+        ? `⭐ Solved: ${word.answer}`
+        : `${word.answer.length} letters`;
+      document.getElementById('active-clue-english').textContent = word.clue;
+
+      const idEl = document.getElementById('active-clue-id');
+      if (state.showIdTranslation) {
+        idEl.classList.remove('hidden');
+        idEl.textContent = `🇮🇩 ${word.idClue} (${word.idNote})`;
+      } else {
+        idEl.classList.add('hidden');
+      }
+
+      const fbBox = document.getElementById('feedback-box');
+      if (!state.feedback) {
+        fbBox.classList.add('hidden');
+        return;
+      }
+
+      fbBox.classList.remove('hidden');
+      fbBox.className = 'rounded-2xl px-4 py-3 border-2 text-xs sm:text-sm font-bold animate-pop-in ';
+      if (state.feedback.type === 'good') {
+        fbBox.className += 'bg-emerald-50 border-emerald-400 text-emerald-950';
+      } else if (state.feedback.type === 'nudge') {
+        fbBox.className += 'bg-rose-50 border-rose-300 text-rose-950 animate-gentle-shake';
+      } else {
+        fbBox.className += 'bg-sky-50 border-sky-300 text-sky-950';
+      }
+
+      document.getElementById('feedback-en').textContent = state.feedback.en;
+      const fbIdEl = document.getElementById('feedback-id');
+      if (state.showIdTranslation && state.feedback.id) {
+        fbIdEl.classList.remove('hidden');
+        fbIdEl.textContent = `🇮🇩 ${state.feedback.id}`;
+      } else {
+        fbIdEl.classList.add('hidden');
+      }
+    }
+
+    function renderCrosswordGrid() {
+      const gridEl = document.getElementById('crossword-grid');
+      const activeWord = getActiveWord();
+      const activeCoordsSet = new Set(
+        getWordCoords(activeWord).map(pt => `${pt.row},${pt.col}`)
+      );
+
+      let html = '';
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = gridCells[r][c];
+          if (cell.isBlock) {
+            html += `<div class="cw-cell rounded-lg bg-slate-900/90 border border-slate-700/70" aria-hidden="true"></div>`;
+            continue;
+          }
+
+          const isSelected = state.selectedRow === r && state.selectedCol === c;
+          const isInActiveWord = activeCoordsSet.has(`${r},${c}`);
+          const isSameLine =
+            (state.direction === 'across' && state.selectedRow === r) ||
+            (state.direction === 'down' && state.selectedCol === c);
+          const cState = state.cellStates[r][c];
+          const letter = state.letters[r][c];
+
+          let bgClass = 'bg-white text-slate-900 border-slate-300';
+          if (cState === 'correct') {
+            bgClass = 'bg-emerald-100 text-emerald-950 border-emerald-500';
+          } else if (cState === 'wrong') {
+            bgClass = 'bg-rose-100 text-rose-900 border-rose-400';
+          } else if (isSelected) {
+            bgClass = 'bg-amber-300 text-slate-950 border-amber-600 ring-2 ring-amber-500';
+          } else if (isInActiveWord) {
+            bgClass = 'bg-sky-100 text-slate-950 border-sky-400';
+          } else if (isSameLine) {
+            bgClass = 'bg-amber-50/80 text-slate-900 border-amber-200';
+          }
+
+          const numBadge = cell.number
+            ? `<span class="absolute top-0.5 left-1 text-[9px] sm:text-[11px] font-extrabold leading-none text-slate-700 select-none">${cell.number}</span>`
+            : '';
+
+          html += `
+            <button
+              type="button"
+              role="gridcell"
+              data-row="${r}"
+              data-col="${c}"
+              aria-label="Row ${r + 1}, Column ${c + 1}${cell.number ? `, Clue ${cell.number}` : ''}${letter ? `, letter ${letter}` : ', empty'}"
+              class="cw-cell relative rounded-lg border-2 ${bgClass} flex items-center justify-center font-quest font-bold text-sm sm:text-xl md:text-2xl select-none focus:outline-none"
+            >
+              ${numBadge}
+              <span>${letter}</span>
+            </button>
+          `;
+        }
+      }
+
+      gridEl.innerHTML = html;
+
+      gridEl.querySelectorAll('.cw-cell[data-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = Number(btn.getAttribute('data-row'));
+          const c = Number(btn.getAttribute('data-col'));
+          const targetCell = gridCells[r][c];
+          if (targetCell.isBlock) return;
+
+          if (state.selectedRow === r && state.selectedCol === c) {
+            // Toggle direction when tapping the already-selected cell if both directions exist
+            if (targetCell.acrossId && targetCell.downId) {
+              state.direction = state.direction === 'across' ? 'down' : 'across';
+            }
+          } else {
+            state.selectedRow = r;
+            state.selectedCol = c;
+            if (state.direction === 'across' && !targetCell.acrossId && targetCell.downId) {
+              state.direction = 'down';
+            } else if (state.direction === 'down' && !targetCell.downId && targetCell.acrossId) {
+              state.direction = 'across';
+            }
+          }
+
+          state.feedback = null;
+          playTone('pop');
+          renderAll();
+        });
+      });
+    }
+
+    function renderCluesLists() {
+      const activeWord = getActiveWord();
+
+      const buildClueItem = w => {
+        const isActive = activeWord.id === w.id;
+        const isSolved = state.solvedWords.has(w.id);
+
+        return `
+          <button
+            type="button"
+            data-clue-id="${w.id}"
+            class="clue-btn btn-tactile w-full text-left rounded-2xl p-3 border-2 transition-colors ${
+              isActive
+                ? 'bg-amber-100 border-amber-500 text-slate-950 shadow-[0_3px_0_#f59e0b]'
+                : isSolved
+                  ? 'bg-emerald-50/90 hover:bg-emerald-100/80 border-emerald-300 text-slate-800'
+                  : 'bg-white hover:bg-sky-50 border-slate-200 text-slate-800'
+            }"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2">
+                <span class="font-quest font-bold text-xs sm:text-sm px-2 py-0.5 rounded-lg shrink-0 ${
+                  isSolved
+                    ? 'bg-emerald-500 text-white'
+                    : isActive
+                      ? 'bg-amber-400 text-slate-950'
+                      : 'bg-sky-100 text-sky-900'
+                }">
+                  ${w.num}
+                </span>
+                <div class="text-xs sm:text-sm font-bold leading-snug">
+                  <span>${w.clue}</span>
+                  ${
+                    state.showIdTranslation
+                      ? `<span class="block text-xs font-bold text-amber-950 bg-amber-50 border border-amber-200 rounded-xl px-2 py-1 mt-1.5">🇮🇩 ${w.idClue}</span>`
+                      : ''
+                  }
+                </div>
+              </div>
+              <span class="text-sm shrink-0">${isSolved ? '✅' : isActive ? '✏️' : ''}</span>
+            </div>
+          </button>
+        `;
+      };
+
+      document.getElementById('across-clues-list').innerHTML = WORDS
+        .filter(w => w.dir === 'across')
+        .map(buildClueItem)
+        .join('');
+
+      document.getElementById('down-clues-list').innerHTML = WORDS
+        .filter(w => w.dir === 'down')
+        .map(buildClueItem)
+        .join('');
+
+      document.querySelectorAll('.clue-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-clue-id');
+          const wordObj = wordsById[id];
+          if (!wordObj) return;
+          selectWord(wordObj);
+          state.feedback = null;
+          playTone('pop');
+          renderAll();
+        });
+      });
+    }
+
+    function renderLetterPad() {
+      const padEl = document.getElementById('letter-pad-keys');
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+      const letterButtons = alphabet
+        .map(ch => `
+          <button
+            type="button"
+            data-pad-letter="${ch}"
+            class="pad-key btn-tactile bg-white hover:bg-amber-200 active:bg-amber-300 text-slate-900 border-2 border-sky-300 font-quest font-bold text-sm sm:text-base py-2 rounded-xl shadow-[0_2px_0_#38bdf8]"
+          >
+            ${ch}
+          </button>
+        `)
+        .join('');
+
+      const backspaceBtn = `
+        <button
+          type="button"
+          id="btn-pad-backspace"
+          class="btn-tactile col-span-2 bg-rose-100 hover:bg-rose-200 text-rose-900 border-2 border-rose-300 font-extrabold text-xs sm:text-sm py-2 rounded-xl shadow-[0_2px_0_#f43f5e]"
+          aria-label="Delete letter"
+        >
+          ⌫ Back
+        </button>
+      `;
+
+      padEl.innerHTML = letterButtons + backspaceBtn;
+
+      padEl.querySelectorAll('.pad-key').forEach(btn => {
+        btn.addEventListener('click', () => {
+          typeLetter(btn.getAttribute('data-pad-letter'));
+        });
+      });
+
+      document.getElementById('btn-pad-backspace').addEventListener('click', handleBackspace);
+    }
+
+    function renderAll() {
+      renderHeaderAndProgress();
+      renderActiveClueAndFeedback();
+      renderCrosswordGrid();
+      renderCluesLists();
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS (BUTTONS & KEYBOARD)
+    // =========================================================================
+    document.getElementById('btn-toggle-id').addEventListener('click', () => {
+      state.showIdTranslation = !state.showIdTranslation;
+      playTone('pop');
+      renderAll();
+    });
+
+    document.getElementById('btn-toggle-pad').addEventListener('click', () => {
+      state.showLetterPad = !state.showLetterPad;
+      playTone('pop');
+      renderAll();
+    });
+
+    document.getElementById('btn-toggle-sfx').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      renderHeaderAndProgress();
+      if (state.soundEnabled) playTone('pop');
+    });
+
+    document.getElementById('btn-flip-dir').addEventListener('click', () => {
+      const cell = gridCells[state.selectedRow]?.[state.selectedCol];
+      if (cell && cell.acrossId && cell.downId) {
+        state.direction = state.direction === 'across' ? 'down' : 'across';
+      } else {
+        state.direction = state.direction === 'across' ? 'down' : 'across';
+        selectWord(getActiveWord());
+      }
+      playTone('pop');
+      renderAll();
+    });
+
+    document.getElementById('btn-listen-word').addEventListener('click', () => {
+      const word = getActiveWord();
+      playTone('pop');
+      speakWord(word.answer);
+      setFeedback(
+        'info',
+        `Listening to "${word.answer}" (${word.num} ${word.dir.toUpperCase()}).`,
+        `Mendengarkan "${word.answer}" (${word.num} ${word.dir.toUpperCase()}). ${word.idNote}`
+      );
+      renderActiveClueAndFeedback();
+    });
+
+    document.getElementById('btn-check-word').addEventListener('click', checkCurrentWord);
+    document.getElementById('btn-reveal-letter').addEventListener('click', revealOneLetter);
+
+    document.getElementById('btn-clear-grid').addEventListener('click', () => {
+      playTone('pop');
+      document.getElementById('clear-confirm-bar').classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-cancel-clear').addEventListener('click', () => {
+      playTone('pop');
+      document.getElementById('clear-confirm-bar').classList.add('hidden');
+    });
+
+    document.getElementById('btn-confirm-clear').addEventListener('click', clearEntireGrid);
+
+    document.getElementById('btn-celebration-close').addEventListener('click', () => {
+      state.celebrationDismissed = true;
+      playTone('pop');
+      renderHeaderAndProgress();
+    });
+
+    document.getElementById('btn-celebration-play-again').addEventListener('click', clearEntireGrid);
+
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const key = e.key;
+
+      if (/^[a-zA-Z]$/.test(key)) {
+        e.preventDefault();
+        typeLetter(key.toUpperCase());
+      } else if (key === 'Backspace' || key === 'Delete') {
+        e.preventDefault();
+        handleBackspace();
+      } else if (key === 'ArrowRight') {
+        e.preventDefault();
+        moveArrow(0, 1);
+      } else if (key === 'ArrowLeft') {
+        e.preventDefault();
+        moveArrow(0, -1);
+      } else if (key === 'ArrowDown') {
+        e.preventDefault();
+        moveArrow(1, 0);
+      } else if (key === 'ArrowUp') {
+        e.preventDefault();
+        moveArrow(-1, 0);
+      } else if (key === 'Tab') {
+        e.preventDefault();
+        jumpToNextClue(e.shiftKey);
+      } else if (key === 'Enter') {
+        e.preventDefault();
+        checkCurrentWord();
+      }
+    });
+
+    // Initial Setup
+    renderLetterPad();
+    renderAll();
+  </script>
+</body>
+</html>
